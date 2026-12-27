@@ -84,6 +84,8 @@ to
 
 **NOTE:** *This is only needed in Laravel 5.2 (and up!)*
 
+**Security:** the `auth` middleware gives every logged-in user access. Users of this screen can edit and publish language files, so only allow trusted administrators, for example by adding a `can:manage-translations` middleware and defining a gate with that name.
+
 ## Usage
 
 ### Web interface
