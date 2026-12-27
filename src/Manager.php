@@ -276,8 +276,7 @@ class Manager
                 $tree = $this->makeTree($models);
 
                 foreach ($tree as $locale => $groups) {
-                    $locale = basename($locale);
-                    if (isset($groups[$group])) {
+                    if ($this->isValidLocale($locale) && isset($groups[$group])) {
                         $translations = $groups[$group];
                         $path = $this->app['path.lang'];
 
@@ -319,7 +318,7 @@ class Manager
                                                 ->get(), true);
 
             foreach ($tree as $locale => $groups) {
-                if (isset($groups[self::JSON_GROUP])) {
+                if ($this->isValidLocale($locale) && isset($groups[self::JSON_GROUP])) {
                     $translations = $groups[self::JSON_GROUP];
                     $path = $this->app['path.lang'].'/'.$locale.'.json';
                     $output = json_encode($translations, \JSON_PRETTY_PRINT | \JSON_UNESCAPED_UNICODE);
@@ -346,6 +345,17 @@ class Manager
         }
 
         $this->events->dispatch(new TranslationsExportedEvent());
+    }
+
+    /**
+     * A locale is used as a file or directory name, so it has to be a single path segment.
+     * Names ending in a dot or a space are refused too: Windows drops those characters.
+     */
+    public function isValidLocale($locale): bool
+    {
+        $locale = (string) $locale;
+
+        return $locale !== '' && rtrim($locale, ' .') === $locale && strpbrk($locale, "/\\\0") === false;
     }
 
     protected function makeTree($translations, $json = false)

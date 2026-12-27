@@ -91,6 +91,9 @@ class Controller extends BaseController
             $value = request()->get('value');
 
             list($locale, $key) = explode('|', $name, 2);
+            if (!$this->manager->isValidLocale($locale)) {
+                abort(422, 'Invalid locale');
+            }
             $translation = Translation::firstOrNew([
                 'locale' => $locale,
                 'group' => $group,
