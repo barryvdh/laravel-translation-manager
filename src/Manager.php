@@ -55,10 +55,10 @@ class Manager
     {
         $counter = 0;
         //allows for vendor lang files to be properly recorded through recursion.
-        $vendor = true;
+        $isVendor = true;
         if ($base == null) {
             $base = $this->app['path.lang'];
-            $vendor = false;
+            $isVendor = false;
         }
 
         foreach ($this->files->directories($base) as $langPath) {
@@ -66,8 +66,8 @@ class Manager
 
             //import langfiles for each vendor
             if ($locale == 'vendor') {
-                foreach ($this->files->directories($langPath) as $vendor) {
-                    $counter += $this->importTranslations($replace, $vendor);
+                foreach ($this->files->directories($langPath) as $vendorPath) {
+                    $counter += $this->importTranslations($replace, $vendorPath);
                 }
 
                 continue;
@@ -85,15 +85,14 @@ class Manager
                 if (in_array($group, $this->config['exclude_groups'])) {
                     continue;
                 }
-                $subLangPath = str_replace($langPath.DIRECTORY_SEPARATOR, '', $info['dirname']);
-                $subLangPath = str_replace(DIRECTORY_SEPARATOR, '/', $subLangPath);
-                $langPath = str_replace(DIRECTORY_SEPARATOR, '/', $langPath);
+                $normalizedLangPath = str_replace(DIRECTORY_SEPARATOR, '/', $langPath);
+                $subLangPath = str_replace(DIRECTORY_SEPARATOR, '/', $info['dirname']);
 
-                if ($subLangPath != $langPath) {
-                    $group = $subLangPath.'/'.$group;
+                if (Str::startsWith($subLangPath, $normalizedLangPath.'/')) {
+                    $group = substr($subLangPath, strlen($normalizedLangPath) + 1).'/'.$group;
                 }
 
-                if (! $vendor) {
+                if (! $isVendor) {
                     $translations = \Lang::getLoader()->load($locale, $group);
                 } else {
                     $translations = include $file;
